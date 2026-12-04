@@ -64,23 +64,28 @@ GET /api/check?q=에코프로
 
 ```bash
 pip install -r requirements.txt
-# Vercel CLI 사용 시 (권장, 실제 배포와 동일한 구조)
-npm i -g vercel && vercel dev
+python app.py        # http://127.0.0.1:5000  (같은 서버가 페이지와 API 를 모두 제공)
+```
 
-# 또는 Flask 직접 실행
-python api/index.py        # http://127.0.0.1:5000  (public/index.html 은 정적 서버로 따로 열기)
+Vercel 과 동일한 환경으로 돌려보려면:
+
+```bash
+npx vercel@latest dev
 ```
 
 ## 구조
 
 ```
-api/index.py      Flask API (/api/load, /api/search, /api/check)
+app.py            Flask 앱 — 페이지 + API (/api/load, /api/search, /api/check) 한 파일
+api/index.py      app.py 를 그대로 노출하는 래퍼 (Vercel `/api` 디렉터리 방식 대비)
 public/index.html 단일 페이지 UI (빌드 없음, 순수 HTML/CSS/JS)
-vercel.json       /api/* → api/index.py, 그 외 → public/ 정적 파일
+vercel.json       함수 maxDuration · 보안 헤더 설정
 requirements.txt  flask, requests
 ```
 
 프레임워크도 빌드 단계도 없습니다. HTML 한 장 + Flask 한 파일입니다.
+Vercel 은 루트 `app.py` 의 Flask 앱을 감지해 모든 요청을 그 앱으로 보내고,
+`public/` 아래 정적 파일은 CDN 에서 바로 서빙합니다.
 
 ## 데이터 출처
 

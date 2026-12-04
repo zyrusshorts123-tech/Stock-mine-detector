@@ -294,9 +294,33 @@ async function getJSON(path) {
   const res = await fetch(path, { headers: { Accept: "application/json" } });
   let data = null;
   try { data = await res.json(); } catch (_) { data = null; }
-  if (!data) throw new Error(res.ok ? "응답을 해석할 수 없습니다." : `서버 오류 (${res.status})`);
-  if (!res.ok || data.error) throw new Error(data.error || `조회 실패 (${res.status})`);
+  if (!data) {
+    const err = new Error(res.ok ? "응답을 해석할 수 없습니다." : `서버 오류 (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  if (!res.ok || data.error) {
+    const err = new Error(data.error || `조회 실패 (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
   return data;
+}
+
+// /api/<endpoint> 로 먼저 요청하고, 그 경로가 없으면(404) /api?fn=<endpoint> 로 한 번 더 시도합니다.
+async function apiGet(endpoint, params) {
+  const qs = new URLSearchParams({ ...(params || {}), fn: endpoint }).toString();
+  const urls = [`${API}/${endpoint}?${qs}`, `${API}?${qs}`];
+  let lastErr = null;
+  for (const url of urls) {
+    try {
+      return await getJSON(url);
+    } catch (err) {
+      lastErr = err;
+      if (err.status && err.status !== 404 && err.status !== 405) throw err;
+    }
+  }
+  throw lastErr || new Error("요청에 실패했습니다.");
 }
 
 queryInput.addEventListener("input", () => {
@@ -309,7 +333,7 @@ queryInput.addEventListener("input", () => {
   }
   searchTimer = setTimeout(async () => {
     try {
-      const data = await getJSON(`${API}/search?q=${encodeURIComponent(q)}&fn=search`);
+      const data = await apiGet("search", { q });
       suggestionsEl.innerHTML = "";
       if (data.items && data.items.length) {
         data.items.forEach((it) => {
@@ -346,10 +370,8 @@ async function runCheck({ code, q }) {
   submitBtn.disabled = true;
   submitBtn.textContent = "조회 중...";
   try {
-    const param = code
-      ? `code=${encodeURIComponent(code)}&fn=check`
-      : `q=${encodeURIComponent(q)}&fn=check`;
-    const data = await getJSON(`${API}/check?${param}`);
+    const param = code ? { code } : { q };
+    const data = await apiGet("check", param);
     currentData = data;
     currentTab = data.flagged && data.flagged.length ? "flagged" : "recent";
     try {
