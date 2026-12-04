@@ -6,9 +6,9 @@
 **유상증자 · 전환사채(CB) · BW · 관리종목 · 거래정지 · 횡령/배임** 같은
 주가를 뒤집어 놓는 공시를 3초 안에 골라줍니다.
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/zyrusshorts123-tech/stock-mine-detector)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/zyrusshorts123-tech/Stock-mine-detector)
 
-👉 원클릭 배포: <https://vercel.com/new/clone?repository-url=https://github.com/zyrusshorts123-tech/stock-mine-detector>
+👉 원클릭 배포: <https://vercel.com/new/clone?repository-url=https://github.com/zyrusshorts123-tech/Stock-mine-detector>
 
 무료 · 회원가입 없음 · 광고 없음.
 
