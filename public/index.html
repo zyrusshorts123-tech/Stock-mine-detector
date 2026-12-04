@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>급등주 지뢰 3초 판독기 | 세력주돌려차기</title>
+<meta name="description" content="종목명을 입력하면 최근 공시에서 유상증자·전환사채(CB)·대주주 매도·관리종목 리스크를 3초 만에 골라냅니다. 무료.">
+<meta property="og:title" content="급등주 지뢰 3초 판독기">
+<meta property="og:description" content="급등주 사기 전에 공시 지뢰부터 확인하세요. 유상증자·CB·관리종목 자동 판독.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💣</text></svg>">
+<style>
+  :root {
+    --bg: #0b0e14;
+    --card: #141923;
+    --card2: #1b2230;
+    --border: #263042;
+    --text: #eef2f7;
+    --muted: #8b98ad;
+    --accent: #3b82f6;
+    --danger: #ef4444;
+    --danger-bg: rgba(239,68,68,.13);
+    --caution: #f59e0b;
+    --caution-bg: rgba(245,158,11,.13);
+    --clean: #10b981;
+    --clean-bg: rgba(16,185,129,.13);
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --card2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --danger-bg: rgba(220,38,38,.09);
+      --caution: #d97706;
+      --caution-bg: rgba(217,119,6,.10);
+      --clean: #059669;
+      --clean-bg: rgba(5,150,105,.10);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", system-ui, sans-serif;
+    line-height: 1.5;
+    padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header { margin-bottom: 16px; }
+  .brand { font-size: 12px; color: var(--accent); font-weight: 700; letter-spacing: .04em; }
+  h1 { margin: 4px 0 6px; font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
+  .sub { font-size: 13px; color: var(--muted); margin: 0; }
+
+  .search-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .search-row { display: flex; gap: 8px; }
+  input[type="search"] {
+    flex: 1;
+    min-width: 0;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 15px;
+    outline: none;
+  }
+  input[type="search"]:focus { border-color: var(--accent); }
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border: 0;
+    border-radius: 12px;
+    padding: 0 18px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button.primary:disabled { opacity: .6; cursor: wait; }
+
+  .suggestions {
+    margin-top: 8px;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .suggestions.open { display: flex; }
+  .chip {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .chip small { color: var(--muted); margin-left: 4px; }
+  .quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+    align-items: center;
+  }
+  .quick-label { font-size: 12px; color: var(--muted); margin-right: 4px; }
+
+  .grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 780px) {
+    .grid.has-result { grid-template-columns: 340px 1fr; align-items: start; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+  }
+  .verdict {
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+    border: 1px solid transparent;
+  }
+  .verdict.danger { background: var(--danger-bg); border-color: rgba(239,68,68,.35); }
+  .verdict.caution { background: var(--caution-bg); border-color: rgba(245,158,11,.35); }
+  .verdict.clean { background: var(--clean-bg); border-color: rgba(16,185,129,.35); }
+  .verdict-badge { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+  .verdict.danger .verdict-badge { color: var(--danger); }
+  .verdict.caution .verdict-badge { color: var(--caution); }
+  .verdict.clean .verdict-badge { color: var(--clean); }
+  .verdict p { margin: 0; font-size: 13px; color: var(--text); }
+
+  .stock-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+  .stock-name { font-size: 19px; font-weight: 800; }
+  .stock-code { font-size: 12px; color: var(--muted); font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .price-line { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+  .up { color: #ef4444; }
+  .down { color: #3b82f6; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .tag {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+  }
+  .meta-note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+  .tab {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+  }
+  .item.high { border-left: 3px solid var(--danger); }
+  .item.caution { border-left: 3px solid var(--caution); }
+  .item-top { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .item-title { font-size: 14px; font-weight: 600; }
+  .item-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .mini-tag { font-size: 11px; padding: 2px 7px; border-radius: 6px; background: var(--card); border: 1px solid var(--border); }
+
+  .cta {
+    margin-top: 16px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .cta a {
+    color: #fff;
+    background: var(--accent);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .empty { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 14px; }
+  .error { color: var(--danger); font-size: 13px; margin-top: 8px; }
+  footer { margin-top: 18px; font-size: 11.5px; color: var(--muted); line-height: 1.7; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">세력주돌려차기 · 공시 리스크 체크</div>
+    <h1>급등주 지뢰 3초 판독기</h1>
+    <p class="sub">종목명을 입력하면 최근 공시(최대 150건)에서 유상증자·전환사채(CB)·대주주 지분 변동·관리종목 리스크를 바로 골라냅니다.</p>
+  </header>
+
+  <section class="search-box">
+    <form class="search-row" id="searchForm">
+      <input type="search" id="queryInput" placeholder="종목명 또는 6자리 코드 (예: 에코프로, 005930)" autocomplete="off" enterkeyhint="search">
+      <button type="submit" class="primary" id="submitBtn">판독하기</button>
+    </form>
+    <div class="suggestions" id="suggestions"></div>
+    <div class="quick-row" id="quickRow">
+      <span class="quick-label">바로 테스트:</span>
+    </div>
+    <div class="error" id="errorMsg"></div>
+  </section>
+
+  <section class="grid" id="resultArea">
+    <div class="card empty">종목을 검색하거나 위 예시를 누르면 최근 공시 지뢰를 바로 판독합니다.</div>
+  </section>
+
+  <section class="cta">
+    <div>
+      <div style="font-weight:700;font-size:14px;">세력주돌려차기 무료 시황 · 상한가 팩트체크</div>
+      <div style="font-size:12px;color:var(--muted);">평일 장전 시황 &amp; 장마감 상한가 리포트 자동 수신</div>
+    </div>
+    <a href="https://t.me/sedolstock" target="_blank" rel="noopener">@sedolstock 바로가기</a>
+  </section>
+
+  <footer>
+    ※ 본 도구는 네이버 금융이 공개하는 종목 공시 <b>제목</b>을 키워드로 분류한 참고 자료입니다. 미상환 CB 잔액·재무상태·공시 본문은 반드시 DART에서 직접 확인하세요. 투자 판단의 책임은 투자자 본인에게 있습니다. 무료로 제공됩니다.
+  </footer>
+</div>
+
+<script>
+// Vercel 정적 서빙에서는 window.initialData 가 없으므로 항상 기본 예시를 갖고 시작합니다.
+const DEFAULT_EXAMPLES = [
+  { code: "005930", name: "삼성전자", market: "코스피" },
+  { code: "000660", name: "SK하이닉스", market: "코스피" },
+  { code: "035720", name: "카카오", market: "코스피" },
+  { code: "086520", name: "에코프로", market: "코스닥" }
+];
+const init = window.initialData || {};
+const examples = (init.examples && init.examples.length) ? init.examples : DEFAULT_EXAMPLES;
+
+const queryInput = document.getElementById("queryInput");
+const suggestionsEl = document.getElementById("suggestions");
+const quickRow = document.getElementById("quickRow");
+const resultArea = document.getElementById("resultArea");
+const errorMsg = document.getElementById("errorMsg");
+const submitBtn = document.getElementById("submitBtn");
+
+const API = "/api";
+let searchTimer = null;
+let currentData = null;
+let currentTab = "flagged";
+
+examples.forEach((ex) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "chip";
+  b.innerHTML = `${ex.name}<small>${ex.market}</small>`;
+  b.onclick = () => {
+    queryInput.value = ex.name;
+    runCheck({ code: ex.code });
+  };
+  quickRow.appendChild(b);
+});
+
+async function getJSON(path) {
+  const res = await fetch(path, { headers: { Accept: "application/json" } });
+  let data = null;
+  try { data = await res.json(); } catch (_) { data = null; }
+  if (!data) throw new Error(res.ok ? "응답을 해석할 수 없습니다." : `서버 오류 (${res.status})`);
+  if (!res.ok || data.error) throw new Error(data.error || `조회 실패 (${res.status})`);
+  return data;
+}
+
+queryInput.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  const q = queryInput.value.trim();
+  if (q.length < 2) {
+    suggestionsEl.classList.remove("open");
+    suggestionsEl.innerHTML = "";
+    return;
+  }
+  searchTimer = setTimeout(async () => {
+    try {
+      const data = await getJSON(`${API}/search?q=${encodeURIComponent(q)}&fn=search`);
+      suggestionsEl.innerHTML = "";
+      if (data.items && data.items.length) {
+        data.items.forEach((it) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip";
+          btn.innerHTML = `${it.name}<small>${it.market} · ${it.code}</small>`;
+          btn.onclick = () => {
+            queryInput.value = it.name;
+            suggestionsEl.classList.remove("open");
+            runCheck({ code: it.code });
+          };
+          suggestionsEl.appendChild(btn);
+        });
+        suggestionsEl.classList.add("open");
+      } else {
+        suggestionsEl.classList.remove("open");
+      }
+    } catch (_) {}
+  }, 220);
+});
+
+document.getElementById("searchForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const q = queryInput.value.trim();
+  if (!q) return;
+  suggestionsEl.classList.remove("open");
+  if (/^\d{6}$/.test(q)) runCheck({ code: q });
+  else runCheck({ q });
+});
+
+async function runCheck({ code, q }) {
+  errorMsg.textContent = "";
+  submitBtn.disabled = true;
+  submitBtn.textContent = "조회 중...";
+  try {
+    const param = code
+      ? `code=${encodeURIComponent(code)}&fn=check`
+      : `q=${encodeURIComponent(q)}&fn=check`;
+    const data = await getJSON(`${API}/check?${param}`);
+    currentData = data;
+    currentTab = data.flagged && data.flagged.length ? "flagged" : "recent";
+    try {
+      localStorage.setItem("last_checked_stock", JSON.stringify({ code: data.stock.code, name: data.stock.name }));
+    } catch (_) {}
+    renderResult();
+  } catch (err) {
+    errorMsg.textContent = err.message || "네트워크 오류가 발생했습니다.";
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "판독하기";
+  }
+}
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+function renderResult() {
+  const d = currentData;
+  if (!d) return;
+  resultArea.classList.add("has-result");
+  const icon = d.verdict === "danger" ? "🔴" : d.verdict === "caution" ? "🟡" : "🟢";
+  const dirClass = d.stock.compare_dir === "RISING" ? "up" : d.stock.compare_dir === "FALLING" ? "down" : "";
+  const rateSign = Number(d.stock.change_rate) > 0 ? "+" : "";
+
+  const tagsHtml = (d.tag_counts || []).map((t) => `<span class="tag">${esc(t.tag)} · ${t.count}건</span>`).join("");
+  const listItems = currentTab === "flagged" ? d.flagged : d.recent;
+  const listHtml = listItems && listItems.length
+    ? listItems.map((it) => `
+        <div class="item ${esc(it.level)}">
+          <div class="item-top"><span>${esc(it.date)}</span><span>${esc(it.author)}</span></div>
+          <div class="item-title">${esc(it.title)}</div>
+          ${it.tags && it.tags.length ? `<div class="item-tags">${it.tags.map((tg) => `<span class="mini-tag">${esc(tg)}</span>`).join("")}</div>` : ""}
+        </div>`).join("")
+    : `<div class="empty">${currentTab === "flagged" ? "걸린 지뢰 공시가 없습니다." : "공시 내역이 없습니다."}</div>`;
+
+  resultArea.innerHTML = `
+    <div class="card">
+      <div class="stock-head">
+        <div class="stock-name">${esc(d.stock.name)}</div>
+        <div class="stock-code">${esc(d.stock.market)} · ${esc(d.stock.code)}</div>
+      </div>
+      <div class="price-line ${dirClass}">${esc(d.stock.price)}원 (${rateSign}${esc(d.stock.change_rate)}%)</div>
+      <div class="verdict ${esc(d.verdict)}">
+        <div class="verdict-badge">${icon} ${esc(d.verdict_title)}</div>
+        <p>${esc(d.verdict_desc)}</p>
+      </div>
+      ${tagsHtml ? `<div class="tags">${tagsHtml}</div>` : ""}
+      <div class="meta-note">조회 범위: 최근 공시 ${d.scanned_count}건 (${esc(d.date_range.from) || "-"} ~ ${esc(d.date_range.to) || "-"})<br>※ 미상환 CB 잔액·재무상태는 DART 본문 별도 확인이 필요합니다.</div>
+    </div>
+    <div class="card">
+      <div class="tabs">
+        <button type="button" class="tab ${currentTab === "flagged" ? "active" : ""}" onclick="switchTab('flagged')">걸린 공시 (${d.flagged.length})</button>
+        <button type="button" class="tab ${currentTab === "recent" ? "active" : ""}" onclick="switchTab('recent')">전체 최근 공시 (${d.recent.length})</button>
+      </div>
+      <div class="list">${listHtml}</div>
+    </div>
+  `;
+}
+
+window.switchTab = (tab) => {
+  currentTab = tab;
+  renderResult();
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem("last_checked_stock") || "null");
+  if (saved && saved.code) {
+    queryInput.value = saved.name || saved.code;
+    runCheck({ code: saved.code });
+  }
+} catch (_) {}
+</script>
+</body>
+</html>
