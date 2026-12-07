@@ -608,7 +608,7 @@ def _stats_snapshot(days=14):
     return info
 
 
-def _render_stats(info):
+def _render_stats(info, theme=""):
     t = info["today"] or {"uv": 0, "pv": 0, "scan": 0, "search": 0}
     max_uv = max([d["uv"] for d in info["days"]] + [1])
 
@@ -658,7 +658,7 @@ def _render_stats(info):
         storage_html = '<span class="warn">● 저장소 미설정</span>'
 
     return """<!doctype html>
-<html lang="ko">
+<html lang="ko" class="__THEME__">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -718,6 +718,10 @@ def _render_stats(info):
     td.bar-cell{width:18%}
     .card{padding:12px 12px}
   }
+  html.theme-dark{color-scheme:dark;--bg:#0b0e14;--card:#141923;--card2:#1b2230;--border:#263042;
+    --text:#eef2f7;--muted:#8b98ad;--accent:#3b82f6;--clean:#10b981;--caution:#f59e0b;--danger:#ef4444}
+  html.theme-light{color-scheme:light;--bg:#f4f6fa;--card:#fff;--card2:#f8fafc;--border:#e2e8f0;
+    --text:#0f172a;--muted:#64748b;--accent:#2563eb;--clean:#059669;--caution:#b45309;--danger:#dc2626}
 </style>
 </head>
 <body>
@@ -747,7 +751,7 @@ def _render_stats(info):
         "__STORAGE__", storage_html
     ).replace(
         "__GENERATED_AT__", info["generated_at"]
-    )
+    ).replace("__THEME__", theme)
 
 
 @app.get("/stats")
@@ -757,7 +761,9 @@ def stats_page():
     info = _stats_snapshot(days=14)
     if fmt == "json":
         return jsonify(info)
-    return Response(_render_stats(info), mimetype="text/html")
+    theme = (request.args.get("theme") or "").strip().lower()
+    theme = "theme-" + theme if theme in ("dark", "light") else ""
+    return Response(_render_stats(info, theme=theme), mimetype="text/html")
 
 
 @app.route("/track", methods=["GET", "POST"])
