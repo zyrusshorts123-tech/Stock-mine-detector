@@ -461,11 +461,16 @@ def _kv_pipeline(commands, read_only=False, timeout=1.8):
     res.raise_for_status()
     data = res.json()
     out = []
+    errors = []
     for item in data if isinstance(data, list) else []:
         if isinstance(item, dict):
+            if item.get("error"):
+                errors.append(item["error"])
             out.append(item.get("result"))
         else:
             out.append(None)
+    if errors:
+        app.logger.warning("kv command errors: %s", errors[:3])
     return out
 
 
@@ -555,7 +560,7 @@ def _stats_snapshot(days=14):
         cmds.append(["GET", p + "search:" + ds])
     cmds.append(["PFCOUNT", p + "uv:all"])
     try:
-        res = _kv_pipeline(cmds, read_only=True, timeout=3.0)
+        res = _kv_pipeline(cmds, read_only=False, timeout=3.0)
         info["storage"] = "upstash"
     except Exception as e:  # noqa: BLE001
         info["storage"] = "memory"
