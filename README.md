@@ -43,6 +43,20 @@ GET /api/check?code=005930
 GET /api/check?q=에코프로
 ```
 
+## 방문자 통계 (`/stats`)
+
+오늘 몇 명이 왔는지 한 화면에서 보려면 <https://stock-mine-detector.vercel.app/stats> 를 엽니다.
+
+- 기준: **한국 시간(Asia/Seoul)** 날짜. 매일 00:00(KST)에 새 날짜로 집계합니다.
+- 보여주는 값: 오늘 **순 방문자(UV)**, 오늘 **조회수(PV)**, 오늘 **종목 판독 수**(`/api/check`), 오늘 **종목 검색 수**(`/api/search`), 최근 14일 추이, 누적 순 방문자.
+- 순 방문자는 브라우저마다 다른 임의 ID(`localStorage` + 쿠키)를 HyperLogLog 로 중복 제거합니다. 봇·헬스체크·`/stats` 자신의 조회는 집계하지 않습니다.
+- 숫자는 Vercel Marketplace 의 **Upstash for Redis 무료 플랜**(`KV_REST_API_URL` / `KV_REST_API_TOKEN`)에 90일 보관합니다. 서버리스 함수 메모리와 달리 재배포·콜드스타트에도 사라지지 않습니다.
+- JSON 으로도 볼 수 있습니다: `GET /api/stats?fmt=json`
+
+집계 엔드포인트: `GET /api/track?vid=<방문자ID>` (index.html 로드 시 1회 호출)
+
+## 로컬 실행
+
 `/api/check` 응답 예시:
 
 ```json

@@ -504,5 +504,30 @@ try {
   }
 } catch (_) {}
 </script>
+<script>
+// 방문 집계 (KST 기준 오늘 순 방문자·조회수). 결과는 /stats 에서 확인합니다.
+(function () {
+  try {
+    var KEY = "mvd_vid";
+    var vid = "";
+    try { vid = localStorage.getItem(KEY) || ""; } catch (e) {}
+    if (!/^[A-Za-z0-9_-]{8,64}$/.test(vid)) {
+      vid = (window.crypto && window.crypto.randomUUID
+        ? window.crypto.randomUUID()
+        : Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2)
+      ).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40);
+      try { localStorage.setItem(KEY, vid); } catch (e) {}
+    }
+    var url = "/api/track?ev=view&vid=" + encodeURIComponent(vid);
+    if (window.fetch) {
+      fetch(url, { method: "GET", keepalive: true, credentials: "same-origin" }).catch(function () {});
+    } else {
+      var im = new Image(1, 1);
+      im.src = url;
+    }
+  } catch (e) {}
+})();
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
