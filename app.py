@@ -640,7 +640,7 @@ def _render_stats(info):
         table_rows.append(
             f"<tr{cls}><td class=\"date\">{d['label']} ({d['weekday']}){tag}</td>"
             f'<td class="num">{d["uv"]}</td>'
-            f'<td class="bar-cell"><span class="bar" style="width:{pct}%"></span></td>'
+            f'<td class="bar-cell"><span class="bar" style="width:{pct}%;min-width:{2 if pct else 0}px"></span></td>'
             f'<td class="num">{d["pv"]}</td>'
             f'<td class="num">{d["scan"]}</td>'
             f'<td class="num muted">{d["search"]}</td></tr>'
