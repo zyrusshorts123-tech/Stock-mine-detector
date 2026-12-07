@@ -708,6 +708,16 @@ def _render_stats(info):
   .warn{color:var(--caution);font-weight:700}
   .muted{color:var(--muted)}
   .refresh{display:inline-block;margin-left:8px;font-size:12px;color:var(--accent);text-decoration:none;font-weight:700}
+  @media (max-width:520px){
+    body{padding:14px 12px calc(24px + env(safe-area-inset-bottom))}
+    h1{font-size:20px}
+    .stat{padding:12px 13px}
+    .stat-value{font-size:26px}
+    table{font-size:12px}
+    th:nth-child(6),td:nth-child(6){display:none}
+    td.bar-cell{width:18%}
+    .card{padding:12px 12px}
+  }
 </style>
 </head>
 <body>
